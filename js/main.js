@@ -192,6 +192,9 @@ function radarRequestCount() {
     return total;
 }
 
+// Request count when the first full radar loop finished loading.
+let firstLoad = null;
+
 function render() {
 
     if (!radar) return;
@@ -239,8 +242,18 @@ function render() {
 
     const runMinutes = Math.max((Date.now() - pageStart) / 60000, 0.01);
     const requests = radarRequestCount();
-    $("requestsStatus").textContent =
-        requests + " (" + Math.round(requests / runMinutes * 60) + "/hr)";
+
+    // Steady-state rate: requests since the first full load,
+    // shown once there are 10 minutes of data to go on.
+    if (s.refreshes >= 1 && radar.readyCount() === frames.length && !firstLoad) {
+        firstLoad = { at: Date.now(), requests: requests };
+    }
+    let rate = "measuring…";
+    if (firstLoad && Date.now() - firstLoad.at >= 10 * 60000) {
+        const mins = (Date.now() - firstLoad.at) / 60000;
+        rate = Math.round((requests - firstLoad.requests) / mins * 60) + "/hr";
+    }
+    $("requestsStatus").textContent = requests + " (" + rate + ")";
     $("errorsStatus").textContent = String(s.tileErrors);
 
     const hours = Math.floor(runMinutes / 60);
