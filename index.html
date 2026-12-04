@@ -197,5 +197,16 @@
     <script type="module" src="js/modules/location.js?v=0.2.0"></script>
     <script type="module" src="js/main.js?v=0.2.0"></script>
 
+    <script>
+        // Keep the Echo Show's Silk browser open, but only when the
+        // radar is opened directly. Inside SkyPanel's radar window,
+        // SkyPanel's own keep-alive already does this.
+        if (window.top === window) {
+            var keepAlive = document.createElement("script");
+            keepAlive.src = "js/keep.js?v=0.2.1";
+            document.body.appendChild(keepAlive);
+        }
+    </script>
+
 </body>
 </html>
