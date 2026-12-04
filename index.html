@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyPanel Radar Lab</title>
+
+    <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@^6.16.0/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://tiles.openfreemap.org">
+
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">◉</div>
+            <div>
+                <h1>RADAR LAB</h1>
+                <span>SKYPANEL DEVELOPMENT ENVIRONMENT</span>
+            </div>
+        </div>
+
+        <div class="system-status">
+            <span class="status-dot"></span>
+            SYSTEM READY
+        </div>
+    </header>
+
+    <main class="dashboard">
+
+     
+<section class="radar-section">
+
+    <div class="section-header">
+        <div>
+            <h2>Live Radar</h2>
+            <p>Weather radar monitoring</p>
+        </div>
+
+        <div class="radar-provider">
+            <label for="provider">RADAR PROVIDER</label>
+            <select id="provider">
+                <option value="librewxr">LibreWXR</option>
+                <option value="rainviewer">RainViewer</option>
+                <option value="noaa">NOAA</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="location-bar">
+
+        <div class="location-input">
+            <label for="locationSearch">RADAR LOCATION</label>
+
+            <input
+                type="text"
+                id="locationSearch"
+                placeholder="Enter a city or ZIP code..."
+                value="Corning, NY"
+            >
+
+            <div class="location-results" id="locationResults" hidden></div>
+        </div>
+
+        <button id="searchLocation">SEARCH LOCATION</button>
+
+        <div class="current-location">
+            <span class="status-dot"></span>
+            <span id="locationStatus">Corning, New York</span>
+        </div>
+
+    </div>
+
+    <div class="radar-display">
+
+    <div id="radarMap"></div>
+
+    <div class="map-label">RADAR DISPLAY</div>
+
+</div>
+
+    </div>
+
+    <div class="radar-controls">
+        <button id="playButton">▶ PLAY</button>
+        <button id="pauseButton">Ⅱ PAUSE</button>
+
+        <div class="timeline">
+            <input type="range" min="0" max="100" value="0" id="timeline">
+        </div>
+
+        <span class="frame-count">0 / 0 FRAMES</span>
+    </div>
+
+</section>
+
+
+        <aside class="sidebar">
+
+            <section class="panel">
+                <h3>RADAR STATUS</h3>
+                <div class="status-row">
+                    <span>Provider</span>
+                    <strong id="providerStatus">LibreWXR</strong>
+                </div>
+                <div class="status-row">
+                    <span>Connection</span>
+                    <strong class="muted">Not connected</strong>
+                </div>
+                <div class="status-row">
+                    <span>Frames loaded</span>
+                    <strong>0</strong>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h3>DISPLAY SETTINGS</h3>
+                <div class="setting-row">
+                    <label for="speed">Animation speed</label>
+                    <select id="speed">
+                        <option value="500">Fast</option>
+                        <option value="1000" selected>Normal</option>
+                        <option value="1500">Slow</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="zoom">Radar zoom</label>
+                    <select id="zoom">
+                        <option>5</option>
+                        <option selected>6</option>
+                        <option>7</option>
+                        <option>8</option>
+                    </select>
+                </div>
+            </section>
+
+            <section class="panel diagnostics">
+                <h3>DIAGNOSTICS</h3>
+                <div class="diagnostic-message">
+                    <span class="status-dot"></span>
+                    Awaiting initialization
+                </div>
+                <div class="diagnostic-log" id="diagnosticLog">
+                    Radar Lab initialized.<br>
+                    No provider connected.
+                </div>
+            </section>
+
+        </aside>
+
+    </main>
+
+    <footer>
+        SKYPANEL RADAR LAB <span>•</span> DEVELOPMENT BUILD 0.1
+    </footer>
+
+  <script src="https://unpkg.com/maplibre-gl@^6.16.0/dist/maplibre-gl.js"></script>
+  <script type="module" src="js/modules/location.js"></script>
+  <script type="module" src="js/modules/map.js"></script>  
+ 
+</body>
+</html>
