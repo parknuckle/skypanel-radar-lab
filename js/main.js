@@ -35,6 +35,8 @@ const startLocation = {
     longitude: number(params.get("lon"), -77.0547, -180, 180)
 };
 const startZoom = number(params.get("zoom"), 7, 3, 10);
+// Minutes between checks for new radar (testing: ?refresh=1).
+const refreshMinutes = number(params.get("refresh"), 5, 1, 30);
 const startProviderId = providers[params.get("provider")]
     ? params.get("provider")
     : defaultProviderId;
@@ -64,7 +66,7 @@ function log(message) {
 // location.js logs through this too.
 window.radarLabLog = log;
 
-log("Radar Lab 0.2 starting (" + (embed ? "embed" : "lab") + " mode).");
+log("Radar Lab 0.2 starting (" + (embed ? "embed" : "lab") + " mode, refresh every " + refreshMinutes + " min).");
 
 // ----------------------------------------
 // Map + radar
@@ -88,6 +90,7 @@ map.on("load", () => {
         provider: providers[startProviderId],
         beforeLayerId: firstLabelLayerId(map),
         stepMs: embed ? 800 : Number($("speed").value),
+        refreshMinutes: refreshMinutes,
         onUpdate: render,
         log: log
     });

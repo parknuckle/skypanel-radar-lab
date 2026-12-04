@@ -63,8 +63,15 @@ export class RadarLoop {
         };
 
         this._animTimer = null;
-        this._refreshTimer = null;
         this._destroyed = false;
+        this._refreshing = false;
+        this._nextRefreshAt = 0;
+
+        // Refresh timing doesn't rely on one long timer (browsers can
+        // delay or drop those for background pages). Instead the next
+        // refresh time is remembered, and both the animation and this
+        // 30-second check compare it with the real clock.
+        this._watchdog = setInterval(() => this._checkRefresh(), 30 * 1000);
 
         // Count tile failures for diagnostics.
         this._onMapError = (event) => {
@@ -79,14 +86,7 @@ export class RadarLoop {
         map.on("sourcedata", this._onSourceData);
 
         // Don't refresh while the page is hidden; catch up when shown.
-        this._onVisibility = () => {
-            if (!document.hidden) {
-                const last = this.stats.lastRefresh;
-                if (!last || Date.now() - last > this.refreshMinutes * MINUTE) {
-                    this.refresh();
-                }
-            }
-        };
+        this._onVisibility = () => this._checkRefresh();
         document.addEventListener("visibilitychange", this._onVisibility);
     }
 
@@ -129,13 +129,16 @@ export class RadarLoop {
         this._removeFrames(this.frames.slice());
         this.frames = [];
         this.current = -1;
+        // Due now. If a refresh for the old provider is still running,
+        // it stops itself and the next check (within a second) runs this.
+        this._nextRefreshAt = 0;
         await this.refresh();
     }
 
     destroy() {
         this._destroyed = true;
         this.pause();
-        clearTimeout(this._refreshTimer);
+        clearInterval(this._watchdog);
         this.map.off("error", this._onMapError);
         this.map.off("sourcedata", this._onSourceData);
         document.removeEventListener("visibilitychange", this._onVisibility);
@@ -147,22 +150,38 @@ export class RadarLoop {
     // Refresh: fetch the time list, add new times, drop old ones
     // ------------------------------------
 
+    // Called often (every animation step and every 30 s): refresh
+    // when the scheduled time has passed and the page is showing.
+    _checkRefresh() {
+        if (this._destroyed || this._refreshing || document.hidden) return;
+        if (Date.now() >= this._nextRefreshAt) this.refresh();
+    }
+
     async refresh() {
 
-        if (this._destroyed) return;
-        clearTimeout(this._refreshTimer);
+        if (this._destroyed || this._refreshing) return;
+        this._refreshing = true;
 
-        // Next regular refresh (re-scheduled below on failure).
+        try {
+            await this._doRefresh();
+        }
+        finally {
+            this._refreshing = false;
+        }
+    }
+
+    async _doRefresh() {
+
+        // When the next refresh is due (moved sooner on failure).
         const scheduleNext = (minutes) => {
-            this._refreshTimer = setTimeout(() => {
-                if (!document.hidden) this.refresh();
-            }, minutes * MINUTE);
+            this._nextRefreshAt = Date.now() + minutes * MINUTE;
         };
 
         let allTimes;
+        const provider = this.provider;
 
         try {
-            allTimes = await this.provider.listTimes();
+            allTimes = await provider.listTimes();
         }
         catch (error) {
             this.stats.failedRefreshes++;
@@ -172,6 +191,9 @@ export class RadarLoop {
             this._emit();
             return;
         }
+
+        // Provider was switched while waiting; that switch refreshes itself.
+        if (provider !== this.provider) return;
 
         const wanted = this._pickTimes(allTimes);
         const wantedSet = new Set(wanted);
@@ -377,6 +399,9 @@ export class RadarLoop {
 
         const isLast = this.current === this.frames.length - 1;
         this._scheduleStep(isLast ? this.holdLastMs : this.stepMs);
+
+        // The animation doubles as the refresh clock.
+        this._checkRefresh();
     }
 
     // ------------------------------------
