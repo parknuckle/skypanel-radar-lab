@@ -1,71 +1,52 @@
-
 /* ========================================
    SKYPANEL RADAR LAB
    MAP MODULE
+
+   Creates the dark base map (OpenFreeMap) with MapLibre.
+   MapLibre is hosted in /vendor so the page doesn't depend on
+   an outside library site.
 ======================================== */
 
-let radarMap = null;
+// Requests sent, counted by service, for the diagnostics panel.
+export const requestCounts = {};
 
-const defaultLocation = {
-    name: "Corning, New York",
-    latitude: 42.1429,
-    longitude: -77.0547
-};
-
-// Initialize the map
-function initializeRadarMap() {
-
-    const startLocation = window.radarLocation.latitude !== null
-        ? window.radarLocation
-        : defaultLocation;
-
-    radarMap = new maplibregl.Map({
-        container: "radarMap",
-        style: "https://tiles.openfreemap.org/styles/dark",
-        center: [
-            startLocation.longitude,
-            startLocation.latitude
-        ],
-        zoom: 8
-    });
-
-    radarMap.addControl(
-        new maplibregl.NavigationControl(),
-        "top-right"
-    );
-
-  radarMap.on("load", function() {
-    console.log("Radar Lab map loaded successfully.");
-
-    const log = document.getElementById("diagnosticLog");
-
-    if (log) {
-        log.textContent =
-            "Map loaded successfully.\n" +
-            "Location: " + startLocation.name;
-    }
-});
-
-    radarMap.on("error", function(event) {
-        console.error("Map error:", event.error);
-    });
+function countRequest(url) {
+    let host = "other";
+    try {
+        host = new URL(url).hostname;
+    } catch (e) {}
+    requestCounts[host] = (requestCounts[host] || 0) + 1;
 }
 
-// Move map to selected location
-window.addEventListener("radarLocationChanged", function() {
+export function createMap(options) {
 
-    if (!radarMap) return;
+    const map = new maplibregl.Map({
+        container: options.container,
+        style: "https://tiles.openfreemap.org/styles/dark",
+        center: [options.longitude, options.latitude],
+        zoom: options.zoom,
+        interactive: options.interactive,
+        attributionControl: { compact: true },
+        fadeDuration: 0,
 
-    radarMap.flyTo({
-        center: [
-            window.radarLocation.longitude,
-            window.radarLocation.latitude
-        ],
-        zoom: 8,
-        essential: true
+        // Count every request MapLibre makes (radar tiles, base map).
+        transformRequest: (url) => {
+            countRequest(url);
+            return { url: url };
+        }
     });
 
-});
+    if (options.interactive) {
+        map.addControl(new maplibregl.NavigationControl(), "top-right");
+    }
 
-// Start the map when the page is ready
-initializeRadarMap();
+    return map;
+}
+
+// Radar goes under the map's labels (town names, roads) so they
+// stay readable. Returns the first label layer's id.
+export function firstLabelLayerId(map) {
+    const layers = map.getStyle().layers || [];
+    const label = layers.find(layer => layer.type === "symbol");
+    return label ? label.id : undefined;
+}
