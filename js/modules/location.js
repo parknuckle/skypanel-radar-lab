@@ -7,7 +7,11 @@
 const searchInput = document.getElementById("locationSearch");
 const searchButton = document.getElementById("searchLocation");
 const locationStatus = document.getElementById("locationStatus");
-const diagnosticLog = document.getElementById("diagnosticLog");
+
+// Log through the Radar Lab diagnostics log (main.js).
+function logLine(message) {
+    if (window.radarLabLog) window.radarLabLog(message);
+}
 const locationResults = document.getElementById("locationResults");
 
 let searchMatches = [];
@@ -41,10 +45,9 @@ function selectLocation(place) {
     locationStatus.textContent = locationName;
     locationResults.hidden = true;
 
-    diagnosticLog.textContent =
-        "Location selected successfully.\n" +
-        "Latitude: " + place.latitude + "\n" +
-        "Longitude: " + place.longitude;
+    logLine("Location selected: " + locationName +
+        " (" + Number(place.latitude).toFixed(3) + ", " +
+        Number(place.longitude).toFixed(3) + ")");
 
     console.log("Selected radar location:", window.radarLocation);
 }
@@ -97,7 +100,7 @@ async function searchLocation() {
     locationResults.hidden = true;
     locationStatus.textContent = "Searching...";
 
-    diagnosticLog.textContent = "Searching for: " + query;
+    logLine("Searching for: " + query);
 
     try {
 
@@ -165,9 +168,7 @@ async function searchLocation() {
             locationStatus.textContent =
                 places.length + " matching locations";
 
-            diagnosticLog.textContent =
-                places.length + " locations found.\n" +
-                "Choose the correct location from the dropdown.";
+            logLine(places.length + " locations found. Choose one from the list.");
 
         }
 
@@ -175,7 +176,7 @@ async function searchLocation() {
 
         locationResults.hidden = true;
         locationStatus.textContent = "Search failed";
-        diagnosticLog.textContent = "LOCATION ERROR: " + error.message;
+        logLine("Location error: " + error.message);
 
         console.error("Location search error:", error);
 

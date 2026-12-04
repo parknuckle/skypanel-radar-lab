@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,15 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SkyPanel Radar Lab</title>
 
-    <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@^6.16.0/dist/maplibre-gl.css">
-<link rel="preconnect" href="https://tiles.openfreemap.org">
+    <!--
+        Two ways to open this page:
+          Lab mode (default):  full controls and diagnostics
+          Embed mode:          just the radar, for SkyPanel's radar window
+            ?embed=1&lat=42.14&lon=-77.05&zoom=7
+    -->
 
+    <link rel="stylesheet" href="vendor/maplibre-gl-5.24.1/maplibre-gl.css">
+    <link rel="stylesheet" href="css/style.css?v=0.2.0">
+    <link rel="preconnect" href="https://tiles.openfreemap.org">
+    <link rel="preconnect" href="https://opengeo.ncep.noaa.gov">
+
+    <script>
+        // Switch to embed mode before anything draws, so SkyPanel
+        // never sees the lab controls flash.
+        if (/[?&]embed=1/.test(location.search)) {
+            document.documentElement.className += " embed";
+        }
+
+        // Show any error on screen (old-style code so it works everywhere).
+        window.onerror = function (msg, src, line) {
+            var box = document.getElementById("errorBox");
+            if (box) {
+                box.hidden = false;
+                box.textContent = "Error: " + msg + " (" +
+                    String(src || "").split("/").pop() + " line " + line + ")";
+            }
+        };
+    </script>
 </head>
 
 <body>
 
-    <header class="topbar">
+    <header class="topbar lab-only">
         <div class="brand">
             <div class="brand-icon">◉</div>
             <div>
@@ -23,96 +47,111 @@
             </div>
         </div>
 
-        <div class="system-status">
+        <div class="system-status" id="systemStatus">
             <span class="status-dot"></span>
-            SYSTEM READY
+            <span id="systemStatusText">STARTING</span>
         </div>
     </header>
 
     <main class="dashboard">
 
-     
-<section class="radar-section">
+        <section class="radar-section">
 
-    <div class="section-header">
-        <div>
-            <h2>Live Radar</h2>
-            <p>Weather radar monitoring</p>
-        </div>
+            <div class="section-header lab-only">
+                <div>
+                    <h2>Live Radar</h2>
+                    <p>Weather radar monitoring</p>
+                </div>
 
-        <div class="radar-provider">
-            <label for="provider">RADAR PROVIDER</label>
-            <select id="provider">
-                <option value="librewxr">LibreWXR</option>
-                <option value="rainviewer">RainViewer</option>
-                <option value="noaa">NOAA</option>
-            </select>
-        </div>
-    </div>
+                <div class="radar-provider">
+                    <label for="provider">RADAR PROVIDER</label>
+                    <select id="provider">
+                        <option value="noaa">NOAA / NWS</option>
+                        <option value="iem">IEM (comparison)</option>
+                    </select>
+                </div>
+            </div>
 
-    <div class="location-bar">
+            <div class="location-bar lab-only">
 
-        <div class="location-input">
-            <label for="locationSearch">RADAR LOCATION</label>
+                <div class="location-input">
+                    <label for="locationSearch">RADAR LOCATION</label>
 
-            <input
-                type="text"
-                id="locationSearch"
-                placeholder="Enter a city or ZIP code..."
-                value="Corning, NY"
-            >
+                    <input
+                        type="text"
+                        id="locationSearch"
+                        placeholder="Enter a city or ZIP code..."
+                        value="Corning, NY"
+                    >
 
-            <div class="location-results" id="locationResults" hidden></div>
-        </div>
+                    <div class="location-results" id="locationResults" hidden></div>
+                </div>
 
-        <button id="searchLocation">SEARCH LOCATION</button>
+                <button id="searchLocation">SEARCH LOCATION</button>
 
-        <div class="current-location">
-            <span class="status-dot"></span>
-            <span id="locationStatus">Corning, New York</span>
-        </div>
+                <div class="current-location">
+                    <span class="status-dot"></span>
+                    <span id="locationStatus">Corning, New York</span>
+                </div>
 
-    </div>
+            </div>
 
-    <div class="radar-display">
+            <div class="radar-display">
+                <div id="radarMap"></div>
+                <div class="map-label lab-only">RADAR DISPLAY</div>
+                <div class="radar-time" id="radarTime">Loading radar…</div>
+                <div class="radar-credit" id="radarCredit">Radar: NOAA / National Weather Service</div>
+                <div class="error-box" id="errorBox" hidden></div>
+            </div>
 
-    <div id="radarMap"></div>
+            <div class="radar-controls lab-only">
+                <button id="playButton">▶ PLAY</button>
+                <button id="pauseButton">Ⅱ PAUSE</button>
 
-    <div class="map-label">RADAR DISPLAY</div>
+                <div class="timeline">
+                    <input type="range" min="0" max="0" value="0" id="timeline">
+                </div>
 
-</div>
+                <span class="frame-count" id="frameCount">0 / 0 FRAMES</span>
+            </div>
 
-    </div>
+        </section>
 
-    <div class="radar-controls">
-        <button id="playButton">▶ PLAY</button>
-        <button id="pauseButton">Ⅱ PAUSE</button>
-
-        <div class="timeline">
-            <input type="range" min="0" max="100" value="0" id="timeline">
-        </div>
-
-        <span class="frame-count">0 / 0 FRAMES</span>
-    </div>
-
-</section>
-
-
-        <aside class="sidebar">
+        <aside class="sidebar lab-only">
 
             <section class="panel">
                 <h3>RADAR STATUS</h3>
                 <div class="status-row">
                     <span>Provider</span>
-                    <strong id="providerStatus">LibreWXR</strong>
+                    <strong id="providerStatus">NOAA / NWS</strong>
                 </div>
                 <div class="status-row">
                     <span>Connection</span>
-                    <strong class="muted">Not connected</strong>
+                    <strong id="connectionStatus" class="muted">Not connected</strong>
                 </div>
                 <div class="status-row">
-                    <span>Frames loaded</span>
-                    <strong>0</strong>
+                    <span>Frames ready</span>
+                    <strong id="framesStatus">0</strong>
+                </div>
+                <div class="status-row">
+                    <span>Newest radar</span>
+                    <strong id="newestStatus">–</strong>
+                </div>
+                <div class="status-row">
+                    <span>Last refresh</span>
+                    <strong id="refreshStatus">–</strong>
+                </div>
+                <div class="status-row">
+                    <span>Radar requests</span>
+                    <strong id="requestsStatus">0</strong>
+                </div>
+                <div class="status-row">
+                    <span>Tile errors</span>
+                    <strong id="errorsStatus">0</strong>
+                </div>
+                <div class="status-row">
+                    <span>Running for</span>
+                    <strong id="uptimeStatus">0 min</strong>
                 </div>
             </section>
 
@@ -122,16 +161,16 @@
                     <label for="speed">Animation speed</label>
                     <select id="speed">
                         <option value="500">Fast</option>
-                        <option value="1000" selected>Normal</option>
-                        <option value="1500">Slow</option>
+                        <option value="800" selected>Normal</option>
+                        <option value="1300">Slow</option>
                     </select>
                 </div>
                 <div class="setting-row">
                     <label for="zoom">Radar zoom</label>
                     <select id="zoom">
                         <option>5</option>
-                        <option selected>6</option>
-                        <option>7</option>
+                        <option>6</option>
+                        <option selected>7</option>
                         <option>8</option>
                     </select>
                 </div>
@@ -140,26 +179,23 @@
             <section class="panel diagnostics">
                 <h3>DIAGNOSTICS</h3>
                 <div class="diagnostic-message">
-                    <span class="status-dot"></span>
-                    Awaiting initialization
+                    <span class="status-dot" id="diagDot"></span>
+                    <span id="diagMessage">Awaiting initialization</span>
                 </div>
-                <div class="diagnostic-log" id="diagnosticLog">
-                    Radar Lab initialized.<br>
-                    No provider connected.
-                </div>
+                <div class="diagnostic-log" id="diagnosticLog">Radar Lab starting…</div>
             </section>
 
         </aside>
 
     </main>
 
-    <footer>
-        SKYPANEL RADAR LAB <span>•</span> DEVELOPMENT BUILD 0.1
+    <footer class="lab-only">
+        SKYPANEL RADAR LAB <span>•</span> DEVELOPMENT BUILD 0.2
     </footer>
 
-  <script src="https://unpkg.com/maplibre-gl@^6.16.0/dist/maplibre-gl.js"></script>
-  <script type="module" src="js/modules/location.js"></script>
-  <script type="module" src="js/modules/map.js"></script>  
- 
+    <script src="vendor/maplibre-gl-5.24.1/maplibre-gl.js"></script>
+    <script type="module" src="js/modules/location.js?v=0.2.0"></script>
+    <script type="module" src="js/main.js?v=0.2.0"></script>
+
 </body>
 </html>
