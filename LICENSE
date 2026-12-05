@@ -1,0 +1,25 @@
+Copyright (c) 2026 parknuckle (SkyPanel, skypanel.net). All rights reserved.
+
+This software, including its source code, design, layouts, artwork
+and images, is the property of the copyright holder. It is published
+here so it can run as a website. No license is granted to copy,
+modify, publish, distribute, sublicense or sell it, in whole or in
+part, without written permission from the copyright holder.
+
+You may use the running website (skypanel.net) on your own devices.
+
+----------------------------------------------------------------------
+THIRD-PARTY COMPONENTS
+
+The following parts are not owned by the copyright holder above.
+They remain under their own open-source licenses, which still apply:
+
+- js/keep.js and js/media.mp3 (Keep Silk Open approach)
+  (c) 2022 DaGammla, MIT License
+  https://gitlab.com/DaGammla/keep-silk-open
+- vendor/maplibre-gl-5.24.1/ (MapLibre GL JS)
+  BSD 3-Clause License, see LICENSE.txt in that folder
+
+Radar and map data come from outside services (NOAA MRMS, Iowa
+Environmental Mesonet, OpenFreeMap/OpenStreetMap) under their
+own terms.
