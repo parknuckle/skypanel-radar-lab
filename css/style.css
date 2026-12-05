@@ -707,3 +707,32 @@ html.time-tr .radar-time {
     left: auto;
     bottom: auto;
 }
+
+/* Embed: keep the map credit (required by OpenFreeMap and
+   OpenStreetMap) but make it quiet: dim text on dark glass
+   instead of a bright white pill. */
+html.embed .maplibregl-ctrl.maplibregl-ctrl-attrib,
+html.embed .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact,
+html.embed .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact-show {
+    background-color: rgba(11, 17, 32, .55);
+    color: rgba(190, 200, 215, .6);
+    font-size: 9px;
+    line-height: 1.5;
+    box-shadow: none;
+}
+
+html.embed .maplibregl-ctrl-attrib a {
+    color: rgba(190, 200, 215, .6);
+}
+
+html.embed .maplibregl-ctrl-attrib-button {
+    opacity: .35;
+    filter: invert(1);
+    background-color: transparent;
+}
+
+html.embed .radar-credit {
+    font-size: 9px;
+    color: rgba(190, 200, 215, .6);
+    bottom: 28px;
+}
