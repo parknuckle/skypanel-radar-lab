@@ -13,7 +13,7 @@
     -->
 
     <link rel="stylesheet" href="vendor/maplibre-gl-5.24.1/maplibre-gl.css">
-    <link rel="stylesheet" href="css/style.css?v=0.2.0">
+    <link rel="stylesheet" href="css/style.css?v=0.2.2">
     <link rel="preconnect" href="https://tiles.openfreemap.org">
     <link rel="preconnect" href="https://opengeo.ncep.noaa.gov">
 
@@ -22,6 +22,12 @@
         // never sees the lab controls flash.
         if (/[?&]embed=1/.test(location.search)) {
             document.documentElement.className += " embed";
+        }
+
+        // ?time=tr puts the radar time label in the top-right corner
+        // (SkyPanel Classic uses it so its NOW box doesn't cover it).
+        if (/[?&]time=tr/.test(location.search)) {
+            document.documentElement.className += " time-tr";
         }
 
         // Show any error on screen (old-style code so it works everywhere).
